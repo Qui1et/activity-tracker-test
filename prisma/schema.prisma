@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Client {
+  id          String    @id @default(uuid())
+  clientId    String    @unique @map("client_id")
+  name        String
+  email       String    @unique
+  apiKeyHash  String    @map("api_key_hash")
+  allowedIps  Json?     @map("allowed_ips")
+  createdAt   DateTime  @default(now())
+
+  hits        ApiHit[]
+
+  @@map("clients")
+}
+
+model ApiHit {
+  id        BigInt    @id @default(autoincrement())
+  clientId  String    @map("client_id")
+  ip        String
+  endpoint  String
+  timestamp DateTime  @default(now()) @db.Timestamp(3)
+
+  client    Client    @relation(fields: [clientId], references: [id])
+
+  @@index([clientId, timestamp])
+  @@index([timestamp])
+  @@map("api_hits")
+}
